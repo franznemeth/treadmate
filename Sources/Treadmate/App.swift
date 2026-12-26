@@ -162,7 +162,7 @@ struct SettingsView: View {
     Form {
       Section("Dynatrace") {
         TextField("Tenant URL", text: $tenant, prompt: Text("https://abc12345.live.dynatrace.com"))
-        SecureField("API token", text: $outbox.tokenDraft, prompt: Text("scope: bizevents.ingest"))
+        SecureField("API token", text: $outbox.tokenDraft, prompt: Text("platform token, scope openpipeline:bizevents:ingest"))
         HStack {
           Button("Save") { outbox.saveToken() }
           Text(outbox.status).foregroundStyle(.secondary)

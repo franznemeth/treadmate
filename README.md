@@ -68,7 +68,7 @@ A finished session is listed at the bottom of the window for 2 minutes. **Discar
 
 ## Dynatrace setup
 
-1. In Dynatrace, create an access token with the scope **`bizevents.ingest`** (*Ingest business events*).
+1. In Dynatrace **Account Management → Identity & access management → Platform tokens**, create a platform token (`dt0s16.…`) with the scope **`openpipeline:bizevents:ingest`**. Your user needs that permission too, since platform tokens inherit it. Older classic access tokens (`dt0c01.…`, scope `bizevents.ingest`) still work.
 2. In the app open **Settings** (⌘,) and enter
    - **Tenant URL**, e.g. `https://abc12345.live.dynatrace.com` (SaaS) or `https://{your-domain}/e/{environment-id}` (Managed). Must be `https://`.
    - **API token**, then click **Save**.

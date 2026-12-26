@@ -99,7 +99,8 @@ final class Outbox {
     }
     var req = URLRequest(url: base.appending(path: "api/v2/bizevents/ingest"))
     req.httpMethod = "POST"
-    req.setValue("Api-Token \(token)", forHTTPHeaderField: "Authorization")
+    // platform tokens (dt0s16.) are Bearer, classic access tokens (dt0c01.) are Api-Token
+    req.setValue("\(token.hasPrefix("dt0s16.") ? "Bearer" : "Api-Token") \(token)", forHTTPHeaderField: "Authorization")
     req.setValue("application/json", forHTTPHeaderField: "Content-Type")
     req.httpBody = try JSONSerialization.data(withJSONObject: s.bizevent)
     let (data, resp) = try await URLSession.shared.data(for: req)

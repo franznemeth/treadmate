@@ -1,0 +1,300 @@
+{
+  "name": "Treadmate walking stats",
+  "type": "dashboard",
+  "description": "Walking pad sessions recorded by Treadmate",
+  "content": {
+    "version": 21,
+    "variables": [],
+    "settings": {
+      "defaultTimeframe": {
+        "enabled": true,
+        "value": {
+          "from": "now()-30d",
+          "to": "now()"
+        }
+      }
+    },
+    "annotations": [],
+    "tiles": {
+      "0": {
+        "type": "markdown",
+        "content": "## Treadmate walking stats\nEvery walking session recorded by [Treadmate](https://github.com/franznemeth/treadmate), sent as a `walkingpad.session` business event. Use the timeframe picker (top right) to change the period."
+      },
+      "1": {
+        "title": "Sessions",
+        "type": "data",
+        "query": "fetch bizevents\n| filter event.type == \"walkingpad.session\"\n| summarize v = count()",
+        "visualization": "singleValue",
+        "visualizationSettings": {
+          "autoSelectVisualization": false,
+          "singleValue": {
+            "labelMode": "none",
+            "prefixIcon": "",
+            "recordField": "v"
+          },
+          "unitsOverrides": [
+            {
+              "identifier": "v",
+              "baseUnit": "none",
+              "displayUnit": null,
+              "decimals": 1,
+              "suffix": "",
+              "delimiter": true,
+              "unitCategory": "unspecified",
+              "added": 0
+            }
+          ]
+        }
+      },
+      "2": {
+        "title": "Distance",
+        "type": "data",
+        "query": "fetch bizevents\n| filter event.type == \"walkingpad.session\"\n| summarize v = sum(distance_km)",
+        "visualization": "singleValue",
+        "visualizationSettings": {
+          "autoSelectVisualization": false,
+          "singleValue": {
+            "labelMode": "none",
+            "prefixIcon": "",
+            "recordField": "v"
+          },
+          "unitsOverrides": [
+            {
+              "identifier": "v",
+              "baseUnit": "none",
+              "displayUnit": null,
+              "decimals": 1,
+              "suffix": " km",
+              "delimiter": true,
+              "unitCategory": "unspecified",
+              "added": 0
+            }
+          ]
+        }
+      },
+      "3": {
+        "title": "Steps",
+        "type": "data",
+        "query": "fetch bizevents\n| filter event.type == \"walkingpad.session\"\n| summarize v = sum(steps)",
+        "visualization": "singleValue",
+        "visualizationSettings": {
+          "autoSelectVisualization": false,
+          "singleValue": {
+            "labelMode": "none",
+            "prefixIcon": "",
+            "recordField": "v"
+          },
+          "unitsOverrides": [
+            {
+              "identifier": "v",
+              "baseUnit": "none",
+              "displayUnit": null,
+              "decimals": 1,
+              "suffix": "",
+              "delimiter": true,
+              "unitCategory": "unspecified",
+              "added": 0
+            }
+          ]
+        }
+      },
+      "4": {
+        "title": "Calories",
+        "type": "data",
+        "query": "fetch bizevents\n| filter event.type == \"walkingpad.session\"\n| summarize v = sum(kcal)",
+        "visualization": "singleValue",
+        "visualizationSettings": {
+          "autoSelectVisualization": false,
+          "singleValue": {
+            "labelMode": "none",
+            "prefixIcon": "",
+            "recordField": "v"
+          },
+          "unitsOverrides": [
+            {
+              "identifier": "v",
+              "baseUnit": "none",
+              "displayUnit": null,
+              "decimals": 1,
+              "suffix": " kcal",
+              "delimiter": true,
+              "unitCategory": "unspecified",
+              "added": 0
+            }
+          ]
+        }
+      },
+      "5": {
+        "title": "Walking time",
+        "type": "data",
+        "query": "fetch bizevents\n| filter event.type == \"walkingpad.session\"\n| summarize v = sum(duration_s) / 3600.0",
+        "visualization": "singleValue",
+        "visualizationSettings": {
+          "autoSelectVisualization": false,
+          "singleValue": {
+            "labelMode": "none",
+            "prefixIcon": "",
+            "recordField": "v"
+          },
+          "unitsOverrides": [
+            {
+              "identifier": "v",
+              "baseUnit": "none",
+              "displayUnit": null,
+              "decimals": 1,
+              "suffix": " h",
+              "delimiter": true,
+              "unitCategory": "unspecified",
+              "added": 0
+            }
+          ]
+        }
+      },
+      "6": {
+        "title": "Avg speed",
+        "type": "data",
+        "query": "fetch bizevents\n| filter event.type == \"walkingpad.session\"\n| summarize v = sum(distance_km) / (sum(duration_s) / 3600.0)",
+        "visualization": "singleValue",
+        "visualizationSettings": {
+          "autoSelectVisualization": false,
+          "singleValue": {
+            "labelMode": "none",
+            "prefixIcon": "",
+            "recordField": "v"
+          },
+          "unitsOverrides": [
+            {
+              "identifier": "v",
+              "baseUnit": "none",
+              "displayUnit": null,
+              "decimals": 1,
+              "suffix": " km/h",
+              "delimiter": true,
+              "unitCategory": "unspecified",
+              "added": 0
+            }
+          ]
+        }
+      },
+      "7": {
+        "title": "Distance per day (km)",
+        "type": "data",
+        "query": "fetch bizevents\n| filter event.type == \"walkingpad.session\"\n| fieldsAdd minutes = duration_s / 60.0\n| makeTimeseries km = sum(distance_km), interval: 1d",
+        "visualization": "barChart",
+        "visualizationSettings": {
+          "autoSelectVisualization": false
+        }
+      },
+      "8": {
+        "title": "Steps per day",
+        "type": "data",
+        "query": "fetch bizevents\n| filter event.type == \"walkingpad.session\"\n| fieldsAdd minutes = duration_s / 60.0\n| makeTimeseries steps = sum(steps), interval: 1d",
+        "visualization": "barChart",
+        "visualizationSettings": {
+          "autoSelectVisualization": false
+        }
+      },
+      "9": {
+        "title": "Walking minutes per day",
+        "type": "data",
+        "query": "fetch bizevents\n| filter event.type == \"walkingpad.session\"\n| fieldsAdd minutes = duration_s / 60.0\n| makeTimeseries minutes = sum(minutes), interval: 1d",
+        "visualization": "barChart",
+        "visualizationSettings": {
+          "autoSelectVisualization": false
+        }
+      },
+      "10": {
+        "title": "Calories per day",
+        "type": "data",
+        "query": "fetch bizevents\n| filter event.type == \"walkingpad.session\"\n| fieldsAdd minutes = duration_s / 60.0\n| makeTimeseries kcal = sum(kcal), interval: 1d",
+        "visualization": "barChart",
+        "visualizationSettings": {
+          "autoSelectVisualization": false
+        }
+      },
+      "11": {
+        "title": "Sessions",
+        "type": "data",
+        "visualization": "table",
+        "visualizationSettings": {
+          "autoSelectVisualization": false
+        },
+        "query": "fetch bizevents\n| filter event.type == \"walkingpad.session\"\n| sort timestamp desc\n| fields start = toTimestamp(session.start), minutes = round(duration_s / 60.0, decimals: 1), distance_km, steps, kcal, avg_speed_kmh, max_speed_kmh, paused_min = round(paused_s / 60.0, decimals: 1), device.name\n| limit 100"
+      }
+    },
+    "layouts": {
+      "0": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 2
+      },
+      "1": {
+        "x": 0,
+        "y": 2,
+        "w": 4,
+        "h": 3
+      },
+      "2": {
+        "x": 4,
+        "y": 2,
+        "w": 4,
+        "h": 3
+      },
+      "3": {
+        "x": 8,
+        "y": 2,
+        "w": 4,
+        "h": 3
+      },
+      "4": {
+        "x": 12,
+        "y": 2,
+        "w": 4,
+        "h": 3
+      },
+      "5": {
+        "x": 16,
+        "y": 2,
+        "w": 4,
+        "h": 3
+      },
+      "6": {
+        "x": 20,
+        "y": 2,
+        "w": 4,
+        "h": 3
+      },
+      "7": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 6
+      },
+      "8": {
+        "x": 12,
+        "y": 5,
+        "w": 12,
+        "h": 6
+      },
+      "9": {
+        "x": 0,
+        "y": 11,
+        "w": 12,
+        "h": 6
+      },
+      "10": {
+        "x": 12,
+        "y": 11,
+        "w": 12,
+        "h": 6
+      },
+      "11": {
+        "x": 0,
+        "y": 17,
+        "w": 24,
+        "h": 8
+      }
+    }
+  }
+}

@@ -105,6 +105,17 @@ fetch bizevents
 | summarize sessions = count(), km = sum(distance_km), steps = sum(steps), minutes = sum(duration_s) / 60, by: { day = bin(timestamp, 1d) }
 ```
 
+### Dashboard
+
+[`dynatrace/dashboard.json`](dynatrace/dashboard.json) is a ready-made dashboard. It shows totals (sessions, distance, steps, calories, walking time and average speed), per-day bar charts and a table of every session. It uses the dashboard's timeframe picker, which defaults to the last 30 days.
+
+Import it with either:
+
+- **The UI:** open the **Dashboards** app, click **Upload** and choose `dynatrace/dashboard.json`.
+- **[dtctl](https://github.com/dynatrace-oss/dtctl):** run `dtctl create dashboard -f dynatrace/dashboard.json`. After editing the file, run `dtctl apply -f dynatrace/dashboard.json --id <dashboard-id>` to update the existing dashboard in place.
+
+Your user needs permission to read business events (`storage:bizevents:read`). The tiles stay empty until the first session has been uploaded.
+
 ## Where data is stored
 
 | What | Where |

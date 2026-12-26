@@ -94,7 +94,9 @@ final class Outbox {
   }
 
   private func send(_ s: Session, tenant: String, token: String) async throws {
-    guard let base = URL(string: tenant.trimmingCharacters(in: .whitespaces)), base.scheme == "https" else {
+    // the web UI lives on {env}.apps.…; the ingest API only answers on {env}.…
+    let url = tenant.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ".apps.", with: ".")
+    guard let base = URL(string: url), base.scheme == "https" else {
       throw Failure(message: "Tenant URL must start with https://")
     }
     var req = URLRequest(url: base.appending(path: "api/v2/bizevents/ingest"))

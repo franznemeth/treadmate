@@ -12,7 +12,18 @@ Tested with a Gymstick walking pad that identifies as **KingSmith `KS-HD-Z1E`** 
 
 > Not affiliated with KingSmith, WalkingPad, Gymstick or Dynatrace. Use at your own risk and keep the pad's own stop button or remote within reach.
 
-## Requirements
+## Install
+
+Download `Treadmate-vX.Y.Z.zip` from [Releases](https://github.com/franznemeth/treadmate/releases/latest), unzip it and move `Treadmate.app` to `/Applications`. It runs on Apple Silicon and Intel Macs with macOS 15 or later.
+
+The app is ad-hoc signed, not notarized by Apple, so macOS blocks the first launch. Either
+
+- open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**, or
+- remove the quarantine flag: `xattr -dr com.apple.quarantine /Applications/Treadmate.app`
+
+Or build it yourself (below).
+
+## Requirements (to build)
 
 - macOS 15 or later, with Bluetooth LE
 - Swift 6.2+ toolchain: Xcode, or just the Command Line Tools (`xcode-select --install`)
@@ -153,6 +164,16 @@ swift run padcheck
 ```
 
 The checks are a plain executable instead of Swift Testing because the Command Line Tools ship without the testing macro plugin; this keeps the project buildable without Xcode. For the same reason the UI avoids the `@State` macro.
+
+### Releasing
+
+Push a version tag; the [release workflow](.github/workflows/release.yml) runs the checks, builds a universal app and publishes it as a GitHub Release:
+
+```sh
+git tag v1.1.0 && git push origin v1.1.0
+```
+
+`bundle.sh` takes `VERSION` and `ARCHS` from the environment, e.g. `VERSION=1.1.0 ARCHS="--arch arm64 --arch x86_64" ./bundle.sh`.
 
 Commands to the pad are sent at most every 0.7 s from a single queue (KingSmith pads drop commands sent closer together). Rapid speed taps are coalesced into one command.
 

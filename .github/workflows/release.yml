@@ -1,0 +1,35 @@
+name: Release
+
+# Push a tag like v1.0.0 to build Treadmate.app and publish it as a GitHub Release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check
+        run: swift run padcheck
+
+      - name: Build universal app
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}" ARCHS="--arch arm64 --arch x86_64" ./bundle.sh
+          lipo -info build/Treadmate.app/Contents/MacOS/Treadmate
+
+      - name: Package
+        run: ditto -c -k --keepParent build/Treadmate.app "Treadmate-${GITHUB_REF_NAME}.zip"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "Treadmate-${GITHUB_REF_NAME}.zip" \
+            --title "Treadmate ${GITHUB_REF_NAME}" \
+            --generate-notes \
+            --notes "Download \`Treadmate-${GITHUB_REF_NAME}.zip\`, unzip and move Treadmate.app to Applications. The app is not notarized: see [Install](https://github.com/${GITHUB_REPOSITORY}#install) for how to open it the first time."

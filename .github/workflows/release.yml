@@ -10,9 +10,15 @@ permissions:
 
 jobs:
   release:
-    runs-on: macos-26
+    # macos-26 runners are often unavailable; macos-15 ships Xcode 26 side by side
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v5
+
+      - name: Select Xcode 26 (Swift 6.2+)
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          swift --version
 
       - name: Check
         run: swift run padcheck

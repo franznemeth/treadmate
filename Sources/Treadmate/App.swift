@@ -1,3 +1,4 @@
+import AppKit
 import PadCore
 import SwiftUI
 
@@ -15,6 +16,11 @@ struct TreadmateApp: App {
         }
     }
     .windowResizability(.contentSize)
+    MenuBarExtra {
+      MenuBarMenu(pad: pad, outbox: outbox)
+    } label: {
+      MenuBarLabel(pad: pad)
+    }
     Settings { SettingsView(outbox: outbox) }
   }
 }
@@ -22,7 +28,6 @@ struct TreadmateApp: App {
 struct ContentView: View {
   let pad: Pad
   let outbox: Outbox
-  @AppStorage("maxSpeed") private var maxSpeed = 6.0
   @AppStorage("speedStep") private var step = 0.1
   @AppStorage("pauseMinutes") private var pauseMinutes = 10.0
   @AppStorage("showAllDevices") private var showAll = false
@@ -75,10 +80,10 @@ struct ContentView: View {
         Text("km/h").foregroundStyle(.secondary)
       }
       HStack {
-        Button { change(-step) } label: { Image(systemName: "minus").frame(width: 24, height: 24) }
+        Button { pad.change(by: -step) } label: { Image(systemName: "minus").frame(width: 24, height: 24) }
           .keyboardShortcut(.downArrow, modifiers: [])
         Text("target \(pad.target, specifier: "%.1f")").monospacedDigit().frame(width: 90)
-        Button { change(step) } label: { Image(systemName: "plus").frame(width: 24, height: 24) }
+        Button { pad.change(by: step) } label: { Image(systemName: "plus").frame(width: 24, height: 24) }
           .keyboardShortcut(.upArrow, modifiers: [])
       }
       Group {
@@ -86,6 +91,9 @@ struct ContentView: View {
           Button("Stop") { pad.stop() }.tint(.red)
         } else {
           Button(pad.paused ? "Resume" : "Start") { pad.start(speed: pad.target) }.tint(.green)
+          if pad.paused {
+            Button("End session") { pad.endSession() }
+          }
         }
       }
       .buttonStyle(.borderedProminent)
@@ -145,9 +153,57 @@ struct ContentView: View {
     .frame(maxWidth: .infinity, alignment: .leading)
   }
 
-  private func change(_ delta: Double) {
-    pad.target = min(max(((pad.target + delta) * 10).rounded() / 10, 0.5), maxSpeed)
-    pad.setSpeed(pad.target)
+}
+
+struct MenuBarLabel: View {
+  let pad: Pad
+
+  var body: some View {
+    if pad.live.running == true, let v = pad.live.speed {
+      Text("\(v, specifier: "%.1f") km/h")
+    } else {
+      Image(systemName: "figure.walk")
+    }
+  }
+}
+
+struct MenuBarMenu: View {
+  let pad: Pad
+  let outbox: Outbox
+  @AppStorage("speedStep") private var step = 0.1
+  @Environment(\.openWindow) private var openWindow
+
+  var body: some View {
+    if pad.state == .connected {
+      if pad.live.running == true {
+        Text("\(pad.name) · target \(pad.target, specifier: "%.1f") km/h")
+        Button("Faster") { pad.change(by: step) }
+        Button("Slower") { pad.change(by: -step) }
+        Button("Stop") { pad.stop() }
+      } else {
+        Text(pad.name)
+        Button(pad.paused ? "Resume" : "Start") { pad.start(speed: pad.target) }
+        if pad.paused {
+          Button("End session") { pad.endSession() }
+        }
+      }
+    } else {
+      Text("Not connected")
+    }
+    if let p = outbox.pending.last {
+      Divider()
+      Text("Ended \(p.session.end.formatted(date: .omitted, time: .shortened)) · \(Int(p.session.duration / 60)) min · \((p.session.distanceKm ?? 0).formatted(.number.precision(.fractionLength(2)))) km")
+      Button("Send now") { Task { await outbox.flush(force: true) } }
+      Button("Discard") { outbox.discard(p) }
+    }
+    Divider()
+    Button("Open Treadmate") {
+      openWindow(id: "main")
+      NSApp.activate()
+    }
+    SettingsLink()
+    Divider()
+    Button("Quit Treadmate") { NSApp.terminate(nil) }
   }
 }
 

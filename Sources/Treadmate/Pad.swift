@@ -63,6 +63,19 @@ final class Pad: NSObject, @preconcurrency CBCentralManagerDelegate, @preconcurr
     commanded = (kmh, .now)
   }
 
+  /// Ends a paused session now instead of waiting for standby or the pause timeout.
+  func endSession() {
+    if let s = recorder.finish() { onSession(s) }
+    sync()
+  }
+
+  /// Nudges the target by `delta` km/h, clamped to 0.5…max speed and rounded to 0.1.
+  func change(by delta: Double) {
+    let maxSpeed = UserDefaults.standard.object(forKey: "maxSpeed") as? Double ?? 6
+    target = min(max(((target + delta) * 10).rounded() / 10, 0.5), maxSpeed)
+    setSpeed(target)
+  }
+
   func connect(_ p: CBPeripheral) {
     central?.stopScan()
     peripheral = p

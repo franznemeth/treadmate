@@ -52,6 +52,9 @@ Because the build is ad-hoc signed, macOS may ask again for Bluetooth and Keycha
 | Start / resume | Start / Resume | Space |
 | Pause | Stop | Space |
 | Faster / slower | + / − | ↑ / ↓ |
+| End the paused session (then Send now or Discard) | End session | |
+
+Treadmate also lives in the **menu bar**: it shows the current speed while you walk (a walking figure otherwise), and its menu has Start/Resume, Stop, Faster/Slower, End session, Send now / Discard for a finished session, Open Treadmate and Settings. Closing the window keeps the app running there; use **Quit Treadmate** in that menu to exit.
 
 The **target** shows the speed the pad is set to. It follows the pad, so changes made with the remote are picked up; after you press + / − it waits until the pad has ramped to your speed.
 
@@ -60,7 +63,7 @@ The **target** shows the speed the pad is set to. It follows the pad, so changes
 A session mirrors what the pad does:
 
 - **Stop** (in the app, on the remote or on the pad) **pauses** the session. Resume continues it.
-- The session **ends** when the pad goes to standby, is turned off (connection lost), or has been paused longer than the pause timeout (Settings, default 10 min). Set the timeout to your pad's standby time to match it exactly.
+- The session **ends** when you press **End session**, when the pad goes to standby, is turned off (connection lost), or has been paused longer than the pause timeout (Settings, default 10 min). Set the timeout to your pad's standby time to match it exactly.
 - Time, distance, steps and calories come from the pad's own counters, so a walk that started before the app connected is reported in full, and duration excludes pauses.
 - Sessions with less than 30 s of walking are dropped.
 
